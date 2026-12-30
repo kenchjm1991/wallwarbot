@@ -29,9 +29,23 @@ from model import BUILD, CASTLE, DESTROY, DIRS, MOVE, STAY, my_masons
 from rules import valid_actions
 
 STYLES = {"basic": "Cơ bản", "attack": "Tấn công",
-          "land": "Bao đất", "castle": "Lâu đài"}
+          "land": "Bao đất", "castle": "Lâu đài", "a_outer": "A ngoài",
+          "atlas":"Atlas 24"}
 
 NOTES = {
+    "atlas": ("Tự nhận sân và phe. 12 cấu hình A trong/ngoài, 6 sân B, 6 sân C. "
+              "Chọn khai cuộc theo thứ tự đi, dự đoán đối thủ rồi so điểm sau phản công. "
+              "Khi còn tối đa 3 lượt của mình, thử thay lệnh từng thợ. "
+              "Sân lạ dùng chế độ chung. Xem CHIEN-THUAT-ATLAS-24.txt trong thư mục bot."),
+    "a_outer": (
+        "Dành cho phe xuất phát ngoài trên A11, A13, A15, A17, A21 và A25. "
+        "Quây cụm lâu đài gần nhà. Mỗi cánh bị áp sát cử ít nhất một thợ chặn đường qua sông, "
+        "gặp n địch thì cố giữ n−1 thợ. Viện binh gần nhất sang cứu nếu kịp. "
+        "Thợ ở xa phản công, so điểm chiếm thành và đất với số lượt đi, phá và xây. "
+        "Bot có thể mô phỏng tới 8 lượt của mình cùng nước đáp trả dự kiến trước khi đổi mục tiêu. "
+        "Phe trong hoặc map khác sẽ dùng Cơ bản."
+    ),
+    "boss": "Mô phỏng nhiều cách đánh, dự đoán đối thủ và phối hợp thợ để tối đa hóa chênh lệch điểm. Tính lâu hơn các chiến thuật khác.",
     "basic": "Cân bằng điểm tường, đất và lâu đài với số bước di chuyển. Mỗi thợ chọn một việc riêng.",
     "attack": "Ưu tiên phá tường và xây trên đất đối thủ. Mọi thợ vẫn có thể chuyển sang xây khi có lợi.",
     "land": "Ưu tiên đoạn tường có thể khép nhiều vùng cùng lúc. Bot coi lâu đài như đất thường khi chọn nước.",
@@ -169,6 +183,12 @@ def decide(game, board):
     xây bên phải, thợ 2 đi lên. Không sửa trực tiếp bàn do server gửi về.
     """
     style = game.get("style", "basic")
+    if style == "atlas":
+        from atlas.player import Atlas
+        return Atlas(game.get("board",board)).decide(game,board)
+    if style == "a_outer":
+        from strategy_a_outer import AOuter
+        return AOuter(game.get("board",board)).decide(game,board)
     bonus = game["bonus"]
     if style == "castle":
         # Chỉ tăng trọng số khi chọn nước. Điểm thật vẫn dùng hệ số server.

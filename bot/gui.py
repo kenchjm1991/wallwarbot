@@ -1,11 +1,12 @@
 """Bảng theo dõi ván đấu. Tk chỉ đọc trạng thái và thay cấu hình theo ID."""
 import time
+from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 
 from model import CASTLE, POND, scores
-from runner import Settings, delay_limit, send_time
-from strategy import NOTES, STYLES
+from runner import Settings, delay_limit, send_time, STYLES
+from strategy import NOTES
 from score_chart import ScoreChart
 
 MINE, OPP = "#1f6feb", "#d1242f"
@@ -123,11 +124,16 @@ class App:
         self.style_buttons = {}
         self.choices = choices = row(box,(4,0))
         choices.columnconfigure((0,1),weight=1,uniform="strategy")
-        for i,(key,title) in enumerate(STYLES.items()):
-            button = tk.Radiobutton(choices,text=title,value=key,variable=self.style,
+        for key,title in STYLES.items():
+            parent = titlebar if key=="atlas" else choices
+            button = tk.Radiobutton(parent,text=title,value=key,variable=self.style,
                                     command=self.save,anchor="w",font=("Segoe UI",-14),
                                     bg="white",fg=INK,activebackground="#eaf2ff",pady=0)
-            button.grid(row=i//2,column=i%2,sticky="ew",padx=1,pady=1)
+            if key=="atlas":
+                button.pack(side="right",padx=6)
+            else:
+                i = len(choices.winfo_children())-1
+                button.grid(row=i//2,column=i%2,sticky="ew",padx=1,pady=1)
             self.style_buttons[key] = button
 
         box = card(side)
@@ -204,19 +210,39 @@ class App:
         scroll.configure(command=page.yview)
         page.tag_configure("name",font=("Segoe UI",-16,"bold"),foreground=MINE,
                            spacing1=8,spacing3=2)
-        for key,name in STYLES.items():
-            page.insert("end",name+"\n","name")
-            page.insert("end",NOTES[key]+"\n")
-        page.configure(state="disabled")
+        def show(detail=False):
+            page.configure(state="normal")
+            page.delete("1.0","end")
+            if detail:
+                guide = Path(__file__).with_name("CHIEN-THUAT-ATLAS-24.txt")
+                try:
+                    page.insert("end",guide.read_text(encoding="utf-8-sig"))
+                except OSError:
+                    page.insert("end","Không mở được "+guide.name)
+                page.configure(font=("Consolas",-14))
+                win.geometry(f"{min(940,win.winfo_screenwidth()-60)}x{min(730,win.winfo_screenheight()-100)}")
+            else:
+                page.configure(font=("Segoe UI",-15))
+                for key,name in STYLES.items():
+                    page.insert("end",name+"\n","name")
+                    page.insert("end",NOTES[key]+"\n")
+            toggle.configure(text="Tất cả chiến thuật" if detail else "Đọc Atlas 24",
+                             command=lambda:show(not detail))
+            page.yview_moveto(0)
+            page.configure(state="disabled")
+        toggle = ttk.Button(top)
+        toggle.pack(side="right",padx=6)
+        show()
 
     def resize_panel(self,event):
         # Ưu tiên các nút gửi và thông tin phản hồi trên màn hình thấp.
         compact = event.height < 785
         small = event.height < 710
         columns = 2
-        for i,button in enumerate(self.style_buttons.values()):
+        for i,button in enumerate(self.choices.winfo_children()):
             button.configure(font=("Segoe UI",-13 if small else -14))
-            button.grid_configure(row=i//columns,column=i%columns,pady=0 if small else 1)
+            button.grid_configure(row=i//columns,column=i%columns,
+                                  pady=0 if small else 1)
         for box in event.widget.winfo_children():
             if box != self.history:
                 box.configure(pady=1 if small else 3 if compact else 12)
@@ -325,6 +351,10 @@ class App:
 
         p = g.get("pending")
         cfg = self.bot.config(g)
+        if cfg.style == "atlas" and not g["done"]:
+            self.hint["text"] = g["atlas"].summary if g.get("atlas") else "Atlas 24 · Chờ nhận diện sân…"
+        if cfg.style == "a_outer" and not g["done"]:
+            self.hint["text"] = g["outer"].summary if g.get("outer") else "Chờ nhận diện vị trí xuất phát…"
         if g["done"]:
             message = "Đã kết thúc gửi lệnh"
         elif g.get("sending"):

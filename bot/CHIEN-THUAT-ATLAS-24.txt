@@ -1,0 +1,738 @@
+ATLAS 24
+HƯỚNG DẪN CHIẾN THUẬT WALLWAR                                           Bản 1
+===============================================================================
+
+ĐỌC NHANH
+
+Atlas tự nhận bản đồ và phe. Bạn chỉ chọn một tên duy nhất là Atlas 24.
+Muốn biết vì sao bot vừa bỏ một lâu đài để đi phá tường ở xa, đọc mục 4–6.
+Muốn tìm phương án cho sân cụ thể, mở mục 7. Kết quả đấu thật trong sân tập
+nằm ở mục 9. Cách tự luyện lại và xem điểm từng lượt ở mục 10.
+
+  1. Cách bật và xem bot chơi
+  2. Nhận diện phe, map và thứ tự đi
+  3. Bảng giá trị và cách chọn đường bao
+  4. Các kiểu đánh và cách phân công từng thợ
+  5. Đọc đối thủ, mô phỏng và đánh đổi
+  6. Khai cuộc, trung cuộc và tàn cuộc
+  7. Sổ tay 24 cấu hình và các điểm cần theo dõi
+  8. Cách luyện khai cuộc, ví dụ tính tay
+  9. Kiểm chứng bằng các ván 100 lượt
+ 10. Tự chạy, phân tích và chỉnh bot
+
+
+1. CÁCH BẬT VÀ XEM BOT CHƠI
+-------------------------------------------------------------------------------
+
+Đấu thử trên máy
+  Mở Dau-bot.bat trong thư mục wallwarbot. Đội Xanh mặc định là Atlas 24,
+  đội Đỏ mặc định là Cơ bản. Bạn có thể chọn Atlas cho một trong hai bên
+  hoặc cả hai. Đổi bản đồ và số lượt, chọn đội đi trước rồi nhấn Bắt đầu.
+  Muốn xem từng quyết định, nhấn Đi 1 lượt khi trận đang dừng.
+
+  Trên sân A, Xanh xuất phát ở ngoài, Đỏ xuất phát ở trong. Chọn Đỏ đi
+  trước chỉ đổi thứ tự hành động. Muốn Atlas ở trong, đặt Atlas vào ô Đỏ.
+  Nút Lượt về đảo thứ tự đi, giữ nguyên hai vị trí xuất phát.
+
+  Dòng dưới bản đồ cho biết phe, giai đoạn, kiểu đánh được chọn và số lượt
+  riêng đã mô phỏng. Ví dụ “A17 ngoài · Trung cuộc · Đột kích · nhìn 14 lượt”.
+  Đó là phương án của lần tính gần nhất. Lượt kế tiếp có thể chọn khác.
+
+Đấu trên web
+  Mở bot-wallwar-templates\python\bot\Choi-WallWar.bat. Chọn phạm vi ván,
+  tự bấm bắt đầu rồi chọn đúng ván và tích Atlas 24 ở hàng tiêu đề Chiến thuật.
+  Cài đặt theo từng ván. Mặc định của bot web vẫn là Cơ bản. Nếu tự chơi mọi
+  ván, hãy kiểm tra từng ván mới. Không cần nhập thủ công A11 ngoài hay B21.
+
+  Nếu muốn đọc lại, chọn Ghi chú → Đọc Atlas 24. Nút Tất cả chiến thuật sẽ
+  đưa bạn về phần mô tả ngắn. Trên màn hình thấp, dòng trạng thái chi tiết
+  có thể được ẩn để ưu tiên các nút điều khiển.
+
+  Khi đổi chiến thuật lúc đang chờ gửi, runner tính lại lệnh theo lựa chọn
+  mới mà không khởi động lại đồng hồ. Lệnh đã tới server phụ thuộc cách
+  server xử lý lần gửi tiếp theo. Đổi khỏi Atlas rồi chơi bằng chiến thuật
+  khác sẽ xoá trí nhớ Atlas của ván đó khi tính lệnh bằng chiến thuật mới.
+
+Gợi ý xem thử
+  • A17, Atlas Xanh đi sau, 100 lượt, gặp Cơ bản. Quan sát điểm từ 60 đến 80.
+  • A21 ngoài, đi trước. Đừng kết luận chỉ dựa vào điểm ở lượt 20.
+  • A13 ngoài gặp Boss V2. Đây là ca khó để quan sát khi kế hoạch mở màn
+    không đủ giữ lợi thế.
+  • Giữ nguyên sân rồi đổi Atlas sang Đỏ để thấy sự khác nhau giữa hai phe.
+
+
+2. NHẬN DIỆN PHE, MAP VÀ THỨ TỰ ĐI
+-------------------------------------------------------------------------------
+
+Có 18 sân thi đã lưu. Mỗi họ A, B, C có cạnh 11, 13, 15, 17, 21 và 25.
+Bot so toàn bộ ma trận sông, lâu đài và tập vị trí thợ mình lúc xuất phát
+với các file map/*.json. Mã ván do server cấp không cần trùng mã bản đồ.
+
+A có 6 sân × 2 phe = 12 cấu hình. Phe ngoài trải ở góc và cánh. Phe trong
+tập trung hơn, thường có lợi thế tới các thành giữa bàn. Hai phe dùng hai
+bộ thông số và hai bảng khai cuộc riêng.
+
+B có 6 cấu hình. Nếu ở phía thứ hai, bot xoay bàn 90 độ theo chiều kim đồng
+hồ để đưa địa hình và phe mình về cùng hệ tọa độ với phía thứ nhất.
+
+C có 6 cấu hình. Phía thứ hai được xoay 180 độ. Cả tường, đất, địa hình
+và vị trí thợ đều xoay. Thứ tự số hiệu thợ được giữ nguyên. Khi trả lệnh,
+bot xoay ngược hướng về hệ tọa độ thật. Ví dụ sau khi xoay bàn B 90 độ,
+lệnh đi lên trong bàn đã xoay trở thành đi trái trên bàn thật.
+
+Tổng cộng 24 cấu hình × 2 thứ tự đi = 48 mục khai cuộc. Đối xứng hình học
+không đảm bảo hai phía có cùng điểm, vì số hiệu thợ và ưu tiên khi bằng
+điểm có thể khác nhau. Phần thử nghiệm vì vậy vẫn đổi cả phe lẫn lượt đi.
+
+Nếu không khớp sân hoặc thiếu vị trí xuất phát chuẩn, Atlas dùng cấu hình
+chung “Sân khác”. Nếu chỉ thiếu bảng khai cuộc, Atlas vẫn thử phương án
+địa hình, chính sách mặc định của sân và phương án cân bằng. Bot cần
+các module mô phỏng trong thư mục boss_sieu_kho/text để hoạt động.
+
+
+3. BẢNG GIÁ TRỊ VÀ CÁCH CHỌN ĐƯỜNG BAO
+-------------------------------------------------------------------------------
+
+3.1. Bot tối ưu điều gì?
+
+  Chênh lệch = điểm đội mình − điểm đối thủ.
+
+  Hệ số mặc định của phòng đấu là 10 cho một tường, 30 cho một ô đất và
+  cộng thêm 100 nếu ô đất là lâu đài. Khi đánh web bot đọc hệ số từ ván.
+
+  Như vậy một thành có đất trị giá 130, chưa kể tường. Một vùng trống
+  5 ô có giá 150. Cho nên đất đủ lớn có thể đáng lấy hơn một thành đơn.
+  Nếu chuyển được một thành từ chỉ địch giữ sang chỉ mình giữ thì chênh
+  lệch tăng 260. Nếu hai bên cùng giữ thì không được tính như cướp hẳn.
+
+  Ví dụ hai phương án giả định, cùng xét sau 6 lượt riêng và nước đáp trả
+  tương ứng của địch
+    Giữ nhà       2.200 − 2.080 = +120
+    Bỏ một thành  2.120 − 1.790 = +330
+  Phương án thứ hai có lợi hơn 210 điểm chênh lệch trước khi xét rủi ro.
+
+3.2. Đi, phá, xây
+
+  Thợ đi 8 hướng, có thể đi chéo. Xây và phá chỉ dùng 4 hướng vuông góc.
+  Không đi vào ao, ô đang có thợ hoặc tường địch. Có thể đi qua tường mình.
+  Được xây trên ao hoặc dưới chân đồng minh. Không xây lên lâu đài hay
+  ô đang có thợ địch. Một thợ có thể đứng sát bờ để xây lên một ô nước.
+
+  Một vòng nhỏ nhất quanh thành có thể trông như sau
+
+        . T .
+        T L T       T là tường ta, L là lâu đài.
+        . T .
+
+  Đất được xét kín theo 4 hướng. Di chuyển lại có 8 hướng, nên quây kín
+  đất không đồng nghĩa với chặn được mọi đường đi chéo của thợ địch.
+  Ao đã chặn bước chân. Phải xét ô đất bên bờ còn có thể đi qua khi muốn
+  chặn sông. Tường trên ao vẫn có thể là một phần của đường bao tính điểm.
+
+  Trong mô phỏng, bot lan từ rìa vào theo 4 hướng qua các ô không phải
+  tường của bên đang xét. Phần không tới được là vùng kín. Theo luật của
+  sân tập hiện có, ô đất cũ có thể vẫn còn sau khi thủng tường, cho đến
+  khi bị tường hoặc quyền kiểm soát mới thay thế. Vì vậy phá đúng một
+  viên tường không đương nhiên trừ hết điểm vùng bên trong.
+
+  Sân tập xử lý phá → xây → đi. Khi phương án cho phép phối hợp, một thợ
+  phá và thợ khác kề cạnh có thể xây lại cùng ô trong một lượt. Bộ kiểm tra
+  offline chấp nhận cặp lệnh này. Chưa xác nhận riêng cách server xử lý
+  cặp lệnh ấy trong ván thật với Atlas.
+
+3.3. Chọn vùng trước khi đánh
+
+  Atlas lập bản đồ khoảng cách từ các thợ hai phe trên địa hình tĩnh bằng
+  tìm kiếm theo chiều rộng. Khoảng cách này chủ yếu dùng để chọn mục tiêu.
+  Khi thật sự ra lệnh, bot xét lại đường đi với tường và thợ ở lượt hiện tại.
+
+  Bot thử nhiều đường bao dạng hình thoi, từ vòng 4 tường đến vùng lớn.
+  Nếu mép gặp lâu đài, bot mở rộng để đặt thành đó vào trong. Nếu không
+  thể đứng cạnh một ô để xây, nó cũng thử đưa ô đó vào trong. Vùng chạm
+  biên mà không thể khép kín bị loại. Các thành gần nhau có thể dùng chung
+  tường, giúp giảm số thao tác.
+
+  Năm cách chọn mục tiêu địa hình
+    home  Xét tối đa 6 thành gần mỗi thợ, thích đường ngắn và ít tường.
+    gate  Tìm ô có thể xây ở lối hai bên cùng tới, gần nước, ưu tiên khi
+          ta có thể tới sớm. Dùng cụm gần nhà nếu không có cửa phù hợp.
+    core  Tìm vùng có nhiều giá trị quanh tâm và phạt vùng lệch tâm.
+    wide  So tổng giá trị vùng với chi phí đường bao và áp lực của địch.
+    wing  Chấm cụm theo từng thợ, tăng ưu tiên cho hai cánh và vùng mà
+          khoảng cách hai phe tới đó gần bằng nhau.
+
+  Ví dụ với cụm gần nhà, giá trị thô là số ô × điểm đất + số thành ×
+  thưởng thành. Mẫu số có số tường, 2,3 lần quãng đường tiếp cận ước tính,
+  0,75 lần áp lực và 1 để ổn định. Áp lực tăng khi mép vùng gần thợ địch.
+  Sau đó còn phạt khoảng cách từ thợ đến tâm cụm. Đây là phép xếp hạng
+  mục tiêu. Điểm thắng cuối cùng được tính trên bàn sau mô phỏng.
+
+  Các đường bao chiến lược được tạo khi Atlas bắt đầu xử lý ván. Mỗi lượt,
+  nó bỏ các cạnh đã có tường mình khỏi công việc còn lại. Nó có thể đổi
+  phương án nếu lợi thế giảm. Bộ phân tích không liệt kê mọi đa giác
+  có thể tồn tại trên bàn.
+
+
+4. CÁC KIỂU ĐÁNH VÀ CÁCH PHÂN CÔNG TỪNG THỢ
+-------------------------------------------------------------------------------
+
+Có ba khái niệm dễ lẫn
+  • Cấu hình sân quyết định vùng ưu tiên, mức ngại rủi ro và độ sâu tìm kiếm.
+  • Phương án là một cách ra lệnh cho cả đội để thử trong mô phỏng.
+  • Vai trò là việc một thợ được giao ở ngay lượt đó. Một thợ có thể đổi
+    từ chặn đường sang đi chiếm đất chỉ sau một lượt.
+
+4.1. Mười hai phương án được đem đi luyện
+
+   0  Cân bằng    Phối hợp tường, phá và khép các vòng nhỏ.
+   1  Áp sát      Ưu tiên ngăn đối thủ hoàn tất vòng, phá và giành lại ô.
+   2  Cụm thành   Chấp nhận đi xa hơn, ưu tiên cụm chung nhiều cạnh.
+   3  Xây nhanh   Phạt bước đi xa, ít phá, lấy việc gần.
+   4  Tranh thành Tăng trọng số lâu đài và có thể phối hợp phá rồi xây.
+   5  Đột kích    Phá mạnh và tranh đất, giảm ưu tiên thành đơn.
+   6  Cơ động     Chi phí di chuyển vừa phải, có xét lợi ích của vùng lớn.
+   7  Tiết kiệm   Ít phá, thiên về hoàn thành phần còn thiếu và phối hợp.
+   8  Địa hình    Mục tiêu theo cột “Trọng tâm” trong bảng ở mục 7.
+   9  Vành đai    Tập trung một đường bao lớn có tỉ lệ giá trị/chi phí tốt.
+  10  Chia cánh   Gộp các cụm gần từng thợ, cho cả đội cùng chọn cạnh thiếu.
+  11  Cắt đường   Ưu tiên ô hướng cửa sông mà hai phe có thể cùng tiếp cận.
+
+Nhóm 0–7 dùng các trọng số của bộ chiến thuật sân tập. Nhóm 8–11 dùng
+mục tiêu do Atlas tính riêng cho sân. Trong nhóm có mục tiêu, cạnh còn thiếu
+được cộng 8 × (điểm tường + thưởng thành + điểm đất). Khi hoàn tất mục tiêu
+hoặc qua khai cuộc, phương án này tiếp tục theo mã nền của sân. Tên trên
+giao diện mô tả nhánh được chọn, không đảm bảo mọi thợ đều làm cùng một việc.
+
+4.2. Chọn hành động trong một phương án
+
+  Với mỗi thợ, bot duyệt những vị trí có thể đứng và các ô kề có thể
+  tác động. Nó chỉ cần trả lệnh cho bước đầu tiên, các bước sau sẽ tính lại.
+
+  Ví dụ một ô cạnh lâu đài đã có 3 tường của mình, chỉ thiếu 1. Khép vòng
+  ngay được đánh giá cao hơn một thành khác chưa xây cạnh nào. Nếu một cạnh
+  có tường địch, công việc ở đó thường cần thêm một lần phá. Nếu một bức
+  tường có thể khép hai vòng, các phần thưởng có thể cộng dồn.
+
+  Nhóm 0–7 tìm trong bán kính đường đi tối đa 3 bước trước khi làm việc.
+  Khi có mục tiêu địa hình, mức này tăng lên 9. Giới hạn còn bị rút ngắn
+  theo số lượt còn lại. Thợ được xét theo số hiệu. Đích di chuyển đã có thợ
+  nhận sẽ bị loại. Ô công việc đã giao thường được dành riêng, trừ trường
+  hợp có chủ đích phối hợp cùng phá rồi xây.
+
+  Một số giới hạn quan trọng
+    • Bot có thể cộng lợi ích từ nhiều vùng chồng nhau khi chọn một bức
+      tường. Điểm cuối nhánh được tính lại bằng quy tắc khép đất để tránh
+      dùng trực tiếp điểm ước lượng đó làm kết quả.
+    • Đường đi trong lúc chọn việc không xuyên tường địch. Muốn qua phải
+      có lượt phá riêng. Không phải đường xuyên tường nào cũng được tìm ra.
+    • Tính thứ tự thợ giúp giảm trùng đích nhưng có lúc chính thợ số nhỏ
+      lấy mất việc phù hợp hơn với một thợ khác.
+
+4.3. Nhánh “Phối hợp” của Atlas
+
+  Ngoài bảng 12 phương án, mỗi lượt đủ thời gian còn có một đề xuất
+  phân công riêng từ commander.py. Nó tìm tối đa 5 bước di chuyển cho
+  từng thợ, dựa vào tường dự kiến sau lệnh của những thợ đã được giao.
+
+  Xây    Tìm cạnh có lợi, bớt ưu tiên xây trên đất đang có điểm của ta.
+  Thủ    Nhớ ô tường vừa mất và xem vùng còn thuộc mình có bị đe dọa.
+  Chặn   Tăng giá trị ô có thể ngăn đối phương khép vòng khi họ đã có
+         ít nhất 2 cạnh và ta còn có thể xây lên ô đó.
+  Phá    Tấn công tường địch. Giảm ưu tiên nếu có thợ địch cạnh đó có
+         thể sửa lại ngay mà việc phá không đem lại lợi ích khác.
+  Chiếm  Thưởng cho khả năng khép một ô đang thuộc đối phương.
+  Chờ    Không tìm thấy việc khả thi có giá trị dương trong giới hạn.
+
+  Thợ đang ở xa sẽ bước về phía công việc, chưa thực hiện việc đó ngay.
+  Ưu tiên của một việc được chia cho (1 + 1,2 × số bước) để tránh chạy
+  ngang cả bản đồ chỉ vì một lợi ích nhỏ.
+
+  Ví dụ có 3 địch áp sát cánh trái. Atlas có thể đề xuất 1 thợ vá, 1 thợ
+  chặn, 2 thợ còn lại tiếp tục xây hoặc tấn công. Đề xuất đó phải đem ra
+  so điểm với các nhánh khác. Atlas không cố định quy tắc n−1 của A ngoài
+  cũ. Muốn thử lại quy tắc cũ, chọn riêng “A ngoài” trong danh sách.
+
+
+5. ĐỌC ĐỐI THỦ, MÔ PHỎNG VÀ ĐÁNH ĐỔI
+-------------------------------------------------------------------------------
+
+5.1. Bot biết gì về đối thủ?
+
+  Atlas chỉ lấy trạng thái bàn công khai. Nó không lấy lệnh đang chờ của
+  đối thủ và không tra tên đội để quyết định đối phương sẽ chơi kiểu nào.
+
+  Sau lượt của mình, Atlas giữ lại bàn dự kiến ngay trước khi địch đi.
+  Lần sau, nếu hai lượt riêng liên tiếp cách nhau đúng 2 lượt chung, nó thử
+  lại 9 lời giải thích cho nước đáp trả vừa xảy ra. Một kiểu thích vòng
+  ngắn giống Cơ bản, tám kiểu còn lại là các chính sách 0–7 ở mục 4.
+
+  Sai số mới = 0,68 × sai số cũ
+             + số ô tường ta dự đoán sai
+             + số ô tường địch dự đoán sai
+             + số thợ địch sai vị trí theo số hiệu.
+
+  Mô hình có tổng thấp nhất được dùng để dự đoán. Ban đầu Atlas thử kiểu
+  vòng ngắn. Hệ số 0,68 làm dữ liệu cũ bớt ảnh hưởng khi đối thủ đổi bài.
+  Nếu lỡ nhiều lượt hoặc vừa đổi chiến thuật, bot không gán cả chuỗi thay
+  đổi cho một nước đi duy nhất. Nó quay lại giả thuyết ban đầu.
+
+5.2. Dựng các nhánh
+
+  Trong khai cuộc, Atlas thử phương án đứng đầu bảng luyện, phương án
+  lượt trước nếu liên tục, mục tiêu địa hình, phương án xếp thứ hai và
+  ba cùng các kiểu 0, 1, 2, 4. Nó bỏ mã lặp để tiết kiệm thời gian.
+
+  Sang trung cuộc, ưu tiên đưa mã nền của sân vào so sánh. Nếu đang thua
+  thì thử thêm Đột kích, nếu đang hòa hoặc dẫn thì thử thêm Xây nhanh.
+  Khi còn nhiều nhất 6 lượt riêng, danh sách mở rộng thêm 3, 5, 6, 7.
+
+  Với từng nhánh, bot lặp lại quy trình sau
+    1) Sinh lệnh cho cả đội mình.
+    2) Cập nhật tường, đất và vị trí, đổi góc nhìn sang địch.
+    3) Nếu trận đã hết, tính điểm ngay, không cho địch một lượt thừa.
+    4) Dùng mô hình dự đoán sinh lệnh cho địch, cập nhật rồi đổi bên.
+    5) Tiếp tục tới cùng độ sâu đang so sánh.
+
+  Phương án Phối hợp cung cấp nước đầu. Những bước sau của nhánh đó dùng
+  mã nền để ước tính diễn biến tiếp theo. Trong ván thật, sau mỗi phản ứng
+  của địch, Atlas lại chọn từ đầu dựa vào bàn vừa nhận.
+
+5.3. Cân nhắc phản công
+
+  Khi còn hơn 3 lượt riêng và đủ thời gian, Atlas tìm hai phương án tốt
+  có lệnh đầu khác nhau. Nó mô phỏng thêm tối đa 5 lượt riêng cho mỗi
+  phương án với một đối thủ giả định khác. Vai phụ thường dùng kiểu Áp sát,
+  nếu đã dự đoán Áp sát thì dùng Cụm thành.
+
+  Điểm so sánh = chênh lệch dự kiến ở cuối nhánh chính
+                  − hệ số rủi ro × max(0, điểm ngắn hạn chính − điểm ngắn hạn phụ).
+
+  Ví dụ minh họa với rủi ro 0,30
+    Nhánh A có dự báo dài +400, ngắn +200, gặp phản công còn −100.
+    A được 400 − 0,30 × 300 = 310.
+    Nhánh B có dự báo dài +360, ngắn +170, gặp phản công còn +120.
+    B được 360 − 0,30 × 50 = 345. Atlas chọn B.
+
+  Phép thử này chỉ kiểm tra thêm một kiểu đáp trả. Chưa có tìm kiếm hết
+  mọi tổ hợp lệnh của hai đội. Đối thủ phá lệ hoặc phối hợp khác có thể
+  khiến kế hoạch tưởng như có lợi trở thành sai.
+
+
+6. KHAI CUỘC, TRUNG CUỘC VÀ TÀN CUỘC
+-------------------------------------------------------------------------------
+
+  Lượt chung đếm hành động luân phiên của hai phe. Trong trận 100 lượt
+  chung, mỗi phe thường có 50 lượt riêng. Số K trong bảng dưới là lượt
+  riêng tính từ đầu ván, không tính lại từ lúc bạn chuyển sang Atlas.
+
+  Khai cuộc
+    Xét các kế hoạch địa hình và bảng luyện theo phe đi trước/đi sau.
+    Khi còn ở đầu trận, độ sâu đủ để xét tới ít nhất 3 lượt riêng sau
+    phần khai cuộc còn lại nếu thời gian và độ dài ván cho phép.
+
+  Trung cuộc
+    Mỗi cấu hình đặt độ sâu chuẩn H. Khi bàn khớp hoàn toàn dự báo trước,
+    Atlas tăng thêm 4 lượt để xét lợi ích dài hơn. Nó không mô phỏng vượt
+    quá cuối trận. Độ sâu là số lượt bên mình, có tính lượt địch xen giữa.
+
+  Tàn cuộc
+    Còn nhiều nhất 3 lượt riêng, bot thử sửa lệnh từng thợ của nhánh tốt
+    nhất, kể cả đứng yên, di chuyển, xây hay phá. Giữ các lệnh khác nếu
+    tương thích và đánh giá tới đúng lượt cuối. Còn 1 lượt riêng thì thử
+    tối đa 2 vòng sửa. Không tự ý tách một cặp đang phối hợp phá và xây
+    cùng ô. Đây là tìm kiếm từng thay đổi nhỏ nên có thể bỏ sót nước
+    chỉ tốt khi cùng lúc thay lệnh của nhiều thợ.
+
+  Ngân sách thời gian trên web
+    Khi có turnSeconds, phần tìm kiếm dùng ngưỡng mềm bằng 15% thời gian
+    lượt, tối thiểu 40 ms và tối đa 420 ms. Đây là ngân sách tính phương án,
+    không phải độ trễ gửi lệnh. Một bước đang chạy, việc đọc trạng thái,
+    hệ điều hành và mạng đều có thể khiến thời gian thực cao hơn.
+    Bot bỏ nhánh tính dở, ưu tiên nhánh đã tính đủ. Nếu chưa có nhánh đủ
+    thì tính một lượt hoàn chỉnh để vẫn có lệnh.
+
+    Khi tích “Gửi trước trong lượt đối thủ”, bản dự phòng dùng tối đa
+    3 lượt riêng và ngưỡng mềm 65 ms. Nó dùng bàn hiện có trước khi địch
+    đi xong, không cập nhật bộ nhớ chính. Tới lượt thật, bot tính lại.
+    Trong phòng đấu và đợt đo offline không có turnSeconds, nên kết quả
+    offline không đảm bảo trùng ván web khi bị giới hạn thời gian.
+
+
+7. SỔ TAY 24 CẤU HÌNH
+-------------------------------------------------------------------------------
+
+  R là tham số bán kính. Cụm theo thợ thử từ 1 đến R, vùng rộng và vùng lõi
+  có thể thử đến R+3 nếu địa hình cho phép.
+  K là số lượt riêng dành cho giai đoạn khai cuộc.
+  Nền là mã triển khai sau khai cuộc, tra mã 0–7 ở mục 4.
+  Rủi ro càng cao, bot càng dè chừng nhánh dễ bị phản công.
+  H là độ sâu chuẩn. Trước và Sau là mã xếp đầu bảng luyện tùy thứ tự đi,
+  có thể bị thay ở bất kỳ lượt nào nếu mô phỏng thực tế cho kết quả khác.
+
+  Cấu hình     Trọng tâm R    K   Nền   Rủi ro   H   Trước     Sau
+  ------------------------------------------------------------------
+  A11 ngoài    gate      2    6    1    0.27    12      0        0
+  A11 trong    core      3    6    4    0.18    12      8        8
+  A13 ngoài    home      2    7    4    0.31    12      3        2
+  A13 trong    core      3    7    2    0.21    13      8        8
+  A15 ngoài    home      3    9    2    0.28    14      0        0
+  A15 trong    gate      3    8    1    0.21    13     10       10
+  A17 ngoài    wing      3   10    4    0.23    14      0        0
+  A17 trong    core      4    9    4    0.22    14      3        3
+  A21 ngoài    home      4   11    2    0.26    13      4        4
+  A21 trong    wing      4   11    4    0.24    13      2        2
+  A25 ngoài    wing      4   13    2    0.26    12      1        3
+  A25 trong    core      5   12    2    0.25    12      2        2
+  B11          wing      2    6    4    0.35    16      2        7
+  B13          gate      2    6    1    0.29    14      4        4
+  B15          core      3    8    4    0.24    14      4        4
+  B17          wing      3    9    1    0.26    14      4        4
+  B21          wide      4   11    2    0.28    13      0        0
+  B25          gate      4   12    1    0.29    12      5        4
+  C11          core      3    7    4    0.33    15      0        0
+  C13          gate      3    8    1    0.31    15      1        8
+  C15          wing      3    9    4    0.28    14      2        2
+  C17          wide      4   10    2    0.29    14      7        7
+  C21          home      4   12    4    0.32    12      4        4
+  C25          wing      5   13    2    0.34    12      4        4
+
+  Bảng trên chụp lại lần luyện đi cùng bản hướng dẫn này. Luyện lại hoặc
+  thay trọng số có thể làm thứ hạng trong openings.json thay đổi.
+
+7.1. Họ A
+
+  A11 ngoài · Bốn thợ, bốn góc, mỗi góc có một thành gần. Phương án 8 tìm
+  điểm chặn ở cửa sông, còn cả hai bảng luyện đều xếp Cân bằng đầu tiên.
+  Không đưa cả đội đi chặn chỉ vì có một lối hẹp.
+  A11 trong · Cụm 5 thành giữa bàn đáng xét cùng lúc. Phương án Địa hình
+  xếp đầu cả hai lượt đi. Rủi ro 0,18 tương đối thấp để chấp nhận đánh
+  đổi khi chiếm được vùng lõi sớm.
+
+  A13 ngoài · Khoảng cách giữa các cánh lớn hơn A11. Đi trước ưu tiên
+  thử Xây nhanh, đi sau ưu tiên Cụm thành. Xem kỹ lúc địch tiến qua khe
+  giữa, nhất là khi thợ nhà còn đang đi nốt cạnh cuối.
+  A13 trong · Vẫn ưu tiên vùng lõi. Mã nền 2 cho phép gom thành và dùng
+  cạnh chung thay vì đưa hết thợ ra đuổi một đối thủ.
+
+  A15 ngoài · Xét các cặp thành nằm chéo gần góc. Hai thành chéo có thể
+  dùng chung hai cạnh. Vùng gần nhà có thời gian 9 lượt riêng trong cấu
+  hình, nhưng kế hoạch 0 xếp đầu cả hai bảng.
+  A15 trong · Phương án 8 hướng tới cửa sông. Kết quả luyện lại xếp mã 10
+  lên đầu, tức chia cụm cho các thợ. Hai hướng này cùng được đem ra so.
+
+  A17 ngoài · Ưu tiên cánh và các thành nằm trong vùng hai bên có thể chạm
+  gần cùng lúc. Quan sát thời điểm chuyển từ mở rộng sang Tranh thành.
+  A17 trong · Vùng lõi rộng hơn. Xây nhanh xếp đầu, sau đó mã nền 4 tăng
+  tầm quan trọng của lâu đài. Cả hai phe đều đạt kết quả tốt khi thử.
+
+  A21 ngoài · Sáu thợ, hai thợ ở giữa cạnh bên và bốn thợ ở góc. So chi phí
+  từng cụm theo khoảng cách thật quanh nước. Bị dẫn điểm sớm không đồng
+  nghĩa phải từ bỏ ngay công trình nhà.
+  A21 trong · Đưa các cụm ở cánh vào so sánh từ đầu. Bảng luyện chọn mã 2.
+  Giữa trận còn có mã 4 để giành thành đã bị đội ngoài áp sát.
+
+  A25 ngoài · 73 thành. Mật độ thành rất cao, nhiều mục tiêu cùng hấp dẫn.
+  Đi trước thử Áp sát, đi sau thử Xây nhanh. Đây là sân cần xem kỹ nhất
+  về đường tiếp viện giữa thợ ở góc và thợ ở hai cạnh.
+  A25 trong · Xét vùng lõi bán kính lớn và phương án Cụm thành. Bộ tham số
+  này tận dụng việc thợ xuất phát tương đối gần nhau.
+
+7.2. Họ B
+
+  B11 · Chỉ có 2 thợ mỗi phe. Một thợ bị kéo đi quá xa đồng nghĩa mất
+  một nửa nhân lực tại vùng tranh chấp. H=16 dài nhất trong bảng. Hãy
+  quan sát những lượt hai bên phá và xây lại mà điểm hầu như không đổi.
+  B13 · Mục tiêu cửa sông cạnh tranh với Tranh thành. Dùng mã 1 làm nền
+  để tăng khả năng cắt cạnh còn thiếu của đối thủ.
+  B15 · Vùng giữa giàu thành, thử cả đường bao trung tâm và Tranh thành.
+  Mã 4 đồng thời là mã nền và mã xếp đầu ở hai thứ tự đi.
+  B17 · Hai cánh có thêm mục tiêu ngoài lõi. Sau thời gian mở màn, mã 1
+  được ưu tiên đưa vào danh sách để thử gây sức ép.
+  B21 · Có 6 thợ. Tính diện tích vùng chiếm được song song với số thành.
+  Vùng rộng được đưa vào so với Cân bằng, không cố định quây một vùng.
+  B25 · 137 ô nước. Đi trước thử Đột kích, đi sau thử Tranh thành. Địa
+  hình khiến hai ô nhìn rất gần có thể tốn nhiều bước đi vòng.
+
+7.3. Họ C
+
+  C11 · Mỗi phe 3 thợ. Cụm trung tâm có giá trị nhưng dễ bị phản công,
+  nên hệ số rủi ro là 0,33. Quan sát cả thành vừa khép và khe hở gần đó.
+  C13 · Đi trước xếp Áp sát lên đầu. Đi sau xếp Địa hình lên đầu. Đây là
+  sân đổi thứ tự đi có tác động đáng lưu ý, nhất là giai đoạn giữ lợi thế.
+  C15 · Thử hai cánh và khép cụm. Nếu một cánh tốn nhiều bước chỉ để phá
+  một tường thì xem cánh kia có còn thành chưa ai sở hữu không.
+  C17 · Mỗi phe 4 thợ. So đường bao lớn với cách xây tiết kiệm, nhất là
+  khi đã có sẵn vài đoạn tường có thể dùng lại.
+  C21 · Nhiều cụm thành, 6 thợ. Cụm gần từng thợ cạnh tranh với mã 4.
+  Hệ số 0,32 giúp giảm ưu tiên các nhánh dễ bị đánh trả.
+  C25 · 73 thành và 162 ô nước. Chấm mục tiêu cánh với bán kính 5.
+  Hệ số rủi ro 0,34, ưu tiên so cả kịch bản đối thủ đổi sang áp sát.
+
+  Đây là cách đọc tham số cùng những điểm nên quan sát trên từng sân.
+  Bot không chạy một chuỗi hành động đã đóng cứng cho từng số hiệu thợ.
+
+
+8. CÁCH LUYỆN KHAI CUỘC
+-------------------------------------------------------------------------------
+
+  Bản đi kèm được tạo bằng map/luyen_atlas.py --full. Chương trình tạo
+  bàn trống đúng vị trí xuất phát. Với mỗi cấu hình nó thử đi trước và
+  đi sau. Nếu đi sau, đối thủ có một lượt đầu trước khi Atlas chọn việc.
+  Hai bên đều đi K+4 lượt riêng. Tổng lượt chung mỗi lần thử là 2 × (K+4).
+
+  24 cấu hình × 2 thứ tự × 12 phương án × 9 kiểu đối thủ = 5.184 mô phỏng.
+  Đây là thử khai cuộc ngắn. Dữ liệu này khác 144 ván trọn trận ở mục 9.
+  Chín kiểu đối thủ gồm kiểu vòng ngắn và tám kiểu 0–7. Mỗi kiểu theo
+  một chính sách cố định trong lần thử, có tính lại nước theo bàn mới.
+  Boss V2 thật có bộ chọn nhánh riêng và có thể đổi cách đánh.
+
+  Với mỗi phương án, lưu chín chênh lệch điểm rồi tính
+    Điểm luyện = trung bình − rủi ro × (trung bình − kết quả tệ nhất).
+  Phương án có cùng điểm luyện được xếp theo mã nhỏ trước. Khi vào trận,
+  thứ hạng gợi ý thứ tự thử, không thưởng điểm giả cho nước xếp đầu.
+
+  Ví dụ thật ở B21 đi sau, phương án 0
+    Chênh lệch sau 15 lượt riêng trước 9 đối thủ lần lượt là
+    +200, 0, +40, +530, +440, +80, +200, +60, +130.
+    Tổng 1.680. Trung bình 186,67. Thấp nhất 0. Rủi ro 0,28.
+    Điểm luyện xấp xỉ 186,67 − 0,28 × 186,67 = 134,40.
+    Mã 6 đứng tiếp theo với 70,40 điểm.
+
+  Ví dụ thật ở A25 ngoài đi sau, phương án 3 đứng đầu nhưng điểm luyện
+  vẫn âm 1.125,98. “Đứng đầu” chỉ có nghĩa là tốt nhất trong các cách
+  đã thử theo thước đo này. Ván 100 lượt sau đó còn rất nhiều cơ hội đổi
+  kết quả. Không suy tỷ lệ thắng từ điểm khai cuộc.
+
+  Quá trình luyện là thử nghiệm và xếp hạng bằng mô phỏng. Không có mạng
+  nơ-ron, không tự sửa mã nguồn và không lấy token. Khi bạn đánh trên web
+  bot chỉ thay đổi dự báo đối thủ trong bộ nhớ ván đó. Muốn thay sổ khai
+  cuộc trên ổ đĩa, chạy công cụ luyện ở mục 10.
+
+
+9. KIỂM CHỨNG BẰNG CÁC VÁN 100 LƯỢT
+-------------------------------------------------------------------------------
+
+Thiết lập
+  Chạy map/do_atlas.py trên 18 map, 2 phe và 2 thứ tự đi. Một lượt chạy
+  cho mỗi tổ hợp. Mỗi ván 100 lượt chung. Điểm tường/đất/thành là 10/30/100.
+  Đối thủ thứ nhất là Cơ bản cũ. Đối thủ thứ hai là Boss siêu khó V2.
+  Bộ kiểm tra xét lệnh Atlas trước khi áp dụng vào sân tập. Không có lỗi
+  bị bộ kiểm tra phát hiện trong 144 ván, tức 7.200 lượt riêng của Atlas.
+
+  Kết quả trước Cơ bản là 64 thắng, 2 hòa và 6 thua. Thắng 88,9%.
+  Kết quả trước Boss V2 là 46 thắng, 2 hòa và 24 thua. Thắng 63,9%.
+  Hòa không được tính là thắng. Hai mốc kỳ vọng trên 90% và trên 70%
+  chưa đạt. Cơ bản ở đây là một phiên bản cụ thể, chưa phải nhiều biến thể.
+
+  Các cột lần lượt là T = thắng, H = hòa, B = bại.
+  Các nhóm tổng, họ, phe, thứ tự đi có giao nhau, không cộng dồn.
+
+                    Cơ bản            Boss V2
+  Nhóm             T   H   B         T   H   B
+  ----------------------------------------------------
+  Tất cả          64   2   6        46   2  24
+  Họ A            21   2   1        13   0  11
+  Họ B            23   0   1        17   2   5
+  Họ C            20   0   4        16   0   8
+  A ngoài          9   2   1         3   0   9
+  A trong         12   0   0        10   0   2
+  Đi trước        32   1   3        21   1  14
+  Đi sau          32   1   3        25   1  10
+  ----------------------------------------------------
+  A11              2   2   0         2   0   2
+  A13              4   0   0         2   0   2
+  A15              4   0   0         1   0   3
+  A17              4   0   0         4   0   0
+  A21              4   0   0         2   0   2
+  A25              3   0   1         2   0   2
+  B11              3   0   1         0   2   2
+  B13              4   0   0         4   0   0
+  B15              4   0   0         3   0   1
+  B17              4   0   0         3   0   1
+  B21              4   0   0         4   0   0
+  B25              4   0   0         3   0   1
+  C11              4   0   0         3   0   1
+  C13              2   0   2         1   0   3
+  C15              3   0   1         2   0   2
+  C17              3   0   1         2   0   2
+  C21              4   0   0         4   0   0
+  C25              4   0   0         4   0   0
+
+  Chênh lệch cuối ván, điểm Atlas trừ điểm đối thủ
+  X là Atlas ở Xanh, Đ là Atlas ở Đỏ. 1 là đi trước, 2 là đi sau.
+  Ví dụ X2 là Atlas cầm Xanh và cho Đỏ đi trước. Dấu + là Atlas thắng.
+
+                    Cơ bản               |              Boss V2
+  Map       X1     X2     Đ1     Đ2    |       X1     X2     Đ1     Đ2
+  ----------------------------------------------------------------------
+  A11         0      0   +790   +410   |     -640   +750   -350  +1060
+  A13      +240   +160   +310  +1600   |     -640   -570   +800   +340
+  A15      +620  +1060  +1760  +1250   |    -1140   -310   -540  +1300
+  A17     +2180  +2600    +10   +380   |     +800   +490  +1160  +1320
+  A21       +10  +1300  +3040  +2170   |     -240   -880   +990   +150
+  A25       -70   +840  +3130  +2380   |    -1380  -2130  +1240  +2260
+  B11       +40   +570    -60  +1030   |        0      0    -20    -10
+  B13      +820   +710   +730   +610   |     +400   +660   +110   +980
+  B15     +2360   +540   +850  +1250   |     -120   +210   +210   +820
+  B17     +1500  +1760   +220   +890   |    +1050  +1340   +720   -100
+  B21     +1640  +1710  +1610  +1810   |     +400   +390   +460   +140
+  B25     +1440  +1250  +1080  +2970   |     +390   +880  -1030    +50
+  C11     +1890  +1440   +520   +710   |     -370   +500    +10   +260
+  C13     +1220    -80   +950   -210   |     +680   -350   -920   -660
+  C15      -160   +190    +50   +570   |      -90  +1180  +1190  -1390
+  C17      +730  +1480   +410   -130   |     +410   -170    -30   +350
+  C21     +2180   +930   +910  +1480   |     +180   +470   +650   +340
+  C25     +1660   +870   +630   +630   |     +680  +2250   +340    +10
+
+Ba ván đáng xem, đều gặp Cơ bản
+  Mỗi cặp điểm ghi Atlas trước, đối thủ sau.
+
+  Lượt      A17 ngoài đi sau     A21 ngoài đi trước     C13 Xanh đi sau
+    20       1280 / 1310            780 / 1800             330 /  420
+    40       1930 / 1980           1660 / 3160             900 /  630
+    60       2300 / 2580           2880 / 3770            1340 / 1320
+    80       3390 / 2090           3320 / 3800            1590 / 1710
+   100       4440 / 1840           3610 / 3600            1590 / 1670
+
+  A17 · Từ thua 280 ở lượt 60 sang dẫn 1.300 ở lượt 80. Nên xem những
+  đường bao nào được hoàn thành hoặc bị phá trong đoạn này.
+  A21 · Từng bị dẫn 1.500 ở lượt 40 nhưng thắng đúng 10 điểm khi kết thúc.
+  Chỉ một bức tường cũng đủ thay đổi kết quả một ván rất sát.
+  C13 · Lượt 40 dẫn 270 nhưng từ lượt 80 đến 100 điểm mình đứng ở 1.590.
+  Đây là đoạn cần xem lại khi muốn tìm nước kết thúc trận tốt hơn.
+
+Điểm mạnh và việc cần làm tiếp
+  • So riêng A ngoài gặp Cơ bản, bản A ngoài trước đó thắng 3/12. Atlas
+    thắng 9, hòa 2, thua 1 cùng số lượt và hai thứ tự đi. Tại A11 ngoài
+    hai ván đều hòa, chưa giải quyết dứt điểm thế giằng co.
+  • Gặp Boss, A trong thắng 10/12 còn A ngoài chỉ thắng 3/12. Riêng A13,
+    A15, A21 và A25 ngoài đều thua cả hai thứ tự đi. Đừng lấy thành tích
+    A trong để suy ra chiến thuật ngoài đã đủ mạnh.
+  • B11 gặp Boss có hai hòa, hai thua. Hai trận thua chỉ kém 20 và 10
+    điểm. Cần thử thêm cách gỡ thế giằng co khi mỗi bên chỉ có hai thợ.
+  • A17, B13, B21, C21 và C25 thắng cả 4 ván trước mỗi đối thủ đã thử.
+    Kết quả này chưa chứng minh bot thắng trước những người chơi khác.
+
+Giới hạn của số liệu
+  Đây là kết quả với hai đối thủ, bản đồ và luật mô phỏng cục bộ cụ thể.
+  Nhiều chính sách là tất định. Chạy lại cùng điều kiện nhiều lần thường
+  cho cùng kết quả. Muốn đo sức mạnh tổng quát, đổi đối thủ, thời lượng,
+  hệ số thưởng và kiểm tra thêm với trận thực tế. Chưa có số liệu đánh web.
+
+  Trong đợt chạy nhiều tiến trình song song, một số lượt offline mất hơn
+  1 giây. Không lấy số này làm độ trễ gửi cố định. Bot web có ngân sách
+  riêng như mục 6. Đặc biệt cần xem đồng hồ trên máy thật khi chơi nhiều
+  ván cùng lúc.
+
+
+10. TỰ CHẠY, PHÂN TÍCH VÀ CHỈNH BOT
+-------------------------------------------------------------------------------
+
+10.1. Đường dẫn
+
+  Thư mục gốc là D:\cot\robotraicay\wallwarbot
+  Thư mục bot là bot-wallwar-templates\python\bot bên trong thư mục gốc.
+
+  Trong thư mục bot
+    atlas\profiles.py    24 cấu hình, nhận diện địa hình, đổi góc nhìn.
+    atlas\core.py        Đường bao, khoảng cách, cửa sông, 12 phương án.
+    atlas\commander.py   Giao việc từng thợ cho nhánh Phối hợp.
+    atlas\player.py      Dự đoán, chọn nhánh, so rủi ro và tàn cuộc.
+    atlas\openings.json  Kết quả luyện cho 48 mục, dùng chung cho các ván.
+    runner.py            Tách bộ nhớ từng ván web, xử lý lệnh gửi trước.
+    strategy.py          Tên hiển thị và ghi chú ngắn.
+    gui.py               Bảng chọn chiến thuật và cửa sổ đọc file này.
+    test_atlas.py        Kiểm thử riêng, không cần token.
+
+  Trong thư mục gốc
+    map\A11.json ... map\C25.json     Bàn xuất phát đã tải.
+    map\phong_dau.py                  Giao diện chọn hai bot.
+    map\luyen_atlas.py                Luyện và xếp hạng khai cuộc.
+    map\do_atlas.py                   Đấu đủ ván và lưu thống kê.
+    map\ket-qua\atlas\               Kết quả các trận đo.
+    bot để test\boss_sieu_kho\text\    Mã dùng chung cho mô phỏng.
+    bot để test\boss_sieu_kho\arena.py Luật sân tập và đổi góc nhìn.
+
+  Không di chuyển riêng thư mục atlas ra ngoài. Nếu chuyển máy, giữ nguyên
+  cây thư mục trên. Atlas dùng position.py, tactics.py và hàm alternatives
+  từ boss.py để tránh viết trùng các quy tắc mô phỏng. Bot cũ và Boss V2
+  vẫn có thể chọn riêng trong danh sách.
+
+10.2. Chạy bằng PowerShell
+
+  Mở PowerShell tại thư mục gốc. Hai dòng sau đặt vị trí và đường dẫn Python.
+  Các lệnh tiếp theo chạy trong cùng cửa sổ. Không cần mở bot web.
+
+  Set-Location 'D:\cot\robotraicay\wallwarbot'
+  $py = 'C:\msys64\ucrt64\bin\python.exe'
+
+  Đấu A11 ngoài gặp Boss ở cả hai thứ tự đi
+  & $py -B map/do_atlas.py --maps A11 --side 1 --opponent boss
+
+  Đổi sang A11 trong
+  & $py -B map/do_atlas.py --maps A11 --side 2 --opponent boss
+
+  Thử A13, B21, C25 với 60 lượt chung
+  & $py -B map/do_atlas.py --maps A13 B21 C25 --turns 60 --opponent basic
+
+  Đủ 72 ván với Cơ bản và 72 ván với Boss
+  & $py -B map/do_atlas.py --opponent basic --workers 3
+  & $py -B map/do_atlas.py --opponent boss --workers 3
+
+  Thay đối thủ bằng attack, land hoặc castle để thử lối đánh khác.
+  Nếu máy đang bận, dùng --workers 1. Đóng giao diện trận thi khi chạy
+  đợt đo nặng để tránh cạnh tranh CPU. Không cần thực hiện các lệnh này
+  để dùng bot đã có sẵn.
+
+  Xem điểm của ván A21 ngoài đi trước gặp Cơ bản
+  $g = Get-Content -Raw 'map\ket-qua\atlas\basic\100\A21-1-first.json' | ConvertFrom-Json
+  $g.score
+  $g.points[40]
+
+  Trong tên file, 1 là Atlas Xanh, 2 là Atlas Đỏ. first/second là thứ tự
+  hành động của Atlas. points[0] là lúc chưa đi, points[40] là sau lượt
+  chung 40. Mỗi cặp luôn đặt Atlas trước, kể cả khi Atlas ở phe Đỏ.
+  max_ms là lần tính lâu nhất, total_s là tổng thời gian tính của Atlas.
+  File lưu điểm theo lượt, không lưu toàn bộ danh sách nước đi. Muốn xem
+  bàn, mở lại đúng thiết lập trong Dau-bot.bat và bấm Đi 1 lượt.
+  Đo lại đúng một tổ hợp ghi đè JSON cũ của tổ hợp đó. Hãy sao chép thư
+  mục kết quả sang nơi khác trước khi muốn so sánh hai phiên bản.
+
+10.3. Luyện lại
+
+  Luyện riêng A11 ngoài, giữ các mục khác
+  & $py -B map/luyen_atlas.py --profile A11_out --full --workers 1
+
+  Luyện riêng A11 trong và B21
+  & $py -B map/luyen_atlas.py --profile A11_in B21 --full --workers 2
+
+  Luyện đầy đủ như bản đi kèm
+  & $py -B map/luyen_atlas.py --full --workers 4
+
+  Bỏ --full thì mỗi phương án chỉ được thử với 3 kiểu đối thủ thay vì 9.
+  Luyện xong sẽ thay bảng openings.json bằng dữ liệu mới. Sao lưu bảng
+  trước khi thử nghiệm. Mở ván mới để Atlas nạp lại bảng. Nếu sửa mã
+  Python, đóng và mở lại ứng dụng. File hướng dẫn này không tự cập nhật
+  khi bạn luyện lại hoặc thay đổi chiến thuật.
+
+10.4. Cách điều chỉnh có thể kiểm chứng
+
+  Ví dụ muốn sửa A13 ngoài
+    1. Lưu lại kết quả gốc và openings.json. Chọn A13_out trong profiles.py.
+    2. Chỉ đổi một yếu tố, ví dụ trọng tâm home thành gate. Ghi lại thay đổi.
+    3. Luyện lại riêng A13_out. Đấu thử cả trước và sau với Cơ bản và Boss.
+    4. Xem điểm ở 20, 40, 60, 80 và cuối trận. Nếu tăng điểm đầu nhưng
+       mất thành cuối, thử giữ cách mở cũ rồi chỉnh mức rủi ro riêng.
+    5. Thử thêm một đối thủ chưa dùng khi chỉnh và một thời lượng khác.
+       Giữ thay đổi nếu nó có lợi ổn định hơn trên nhiều điều kiện.
+
+  Kiểm tra mã trong thư mục bot
+  Push-Location 'bot-wallwar-templates\python\bot'
+  & $py -B -m unittest -q
+  Pop-Location
+
+  Các bài kiểm thử kiểm tra nhận diện phe, xoay hướng, trạng thái ván,
+  luật xây trên đồng minh, lệnh gửi trước và cách xử lý cuối trận. Chúng
+  không thay thế việc đấu đánh giá trên nhiều bản đồ.
+
+                              HẾT HƯỚNG DẪN

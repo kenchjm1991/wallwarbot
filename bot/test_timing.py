@@ -25,6 +25,26 @@ class TimingTests(unittest.TestCase):
         self.api.req.return_value = 200, dict(turn=t,board=self.board)
         self.bot.step(self.g)
 
+    def test_switch_to_boss_while_waiting(self):
+        from runner import choose_orders
+        self.board["masons"][8][8:10] = [-1, -2]
+        self.bot.settings[self.key] = Settings(2, False)
+        self.read(2)
+        self.bot.settings[self.key] = Settings(2, False, "boss")
+        self.clock.return_value = 102
+        self.bot.flush(self.g)
+        self.assertIn("Boss", self.g["log"])
+        state = self.g["boss_state"]
+        self.assertEqual(self.api.req.call_args.args[2]["actions"], state[2])
+        other = dict(info=dict(GAME,id=8), board=self.board, turn=2)
+        choose_orders(other,"boss",False)
+        self.assertIsNot(other["boss_state"][1], state[1])
+        self.g["turn"] = 3
+        choose_orders(self.g,"boss",True)
+        self.assertIs(self.g["boss_state"], state)
+        choose_orders(self.g,"basic",False)
+        self.assertNotIn("boss_state",self.g)
+
     def test_manual_and_live_edit(self):
         self.bot.settings[self.key] = Settings(2.5,False)
         self.read(2)

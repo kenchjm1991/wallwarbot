@@ -9,7 +9,7 @@ from gui import App
 from model import scores
 from score_history import replay
 
-FOLDER = Path(__file__).resolve().parents[2] / "Tran-da-luu"
+FOLDER = Path(__file__).resolve().parents[3] / "Tran-da-luu"
 
 
 def save(info,logs,turn,names,score,match=None,map_name=""):

@@ -1,10 +1,56 @@
 """Chơi các ván trên một luồng. Không ngủ riêng để chờ gửi lệnh của một ván."""
 import threading
 import time
+import sys
+from pathlib import Path
 from typing import NamedTuple, Optional
 
-from strategy import STYLES, decide
+from strategy import STYLES as BASE_STYLES, decide
 from score_history import record
+
+STYLES = {**BASE_STYLES, "boss": "Boss siêu khó V2"}
+
+
+def choose_orders(g, style, early):
+    game = dict(g["info"], style=style, turn=g["turn"])
+    if style != "a_outer":
+        g.pop("outer", None)
+    if style != "atlas":
+        g.pop("atlas", None)
+    if style != "boss":
+        g.pop("boss_state", None)
+        if style == "atlas":
+            from atlas.player import Atlas
+            if "atlas" not in g:
+                g["atlas"] = Atlas(game.get("board",g["board"]))
+            game["turn"] += int(early)
+            return g["atlas"].decide(game,g["board"],preview=early)
+        if style == "a_outer":
+            from strategy_a_outer import AOuter
+            if "outer" not in g:
+                g["outer"] = AOuter(game.get("board",g["board"]))
+            game["turn"] += int(early)
+            return g["outer"].decide(game,g["board"],preview=early)
+        return decide(game, g["board"])
+
+    folder = str(Path(__file__).resolve().parents[3] / "bot để test" / "boss_sieu_kho")
+    if folder not in sys.path:
+        sys.path.append(folder)
+    from text.boss import Boss
+
+    # Lệnh gửi trước dùng bàn chưa có nước đáp trả, không cập nhật trí nhớ thật.
+    if early:
+        game["turn"] += 1
+        return Boss().decide(game, g["board"])
+    turn = game["turn"]
+    last, boss, orders = g.get("boss_state", (None, None, None))
+    if last == turn:
+        return orders
+    if last != turn - 2:
+        boss = Boss()
+    orders = boss.decide(game, g["board"])
+    g["boss_state"] = (turn, boss, orders)
+    return orders
 
 
 class Settings(NamedTuple):
@@ -136,7 +182,7 @@ class Bot(threading.Thread):
         if target > turns or unchanged or (not mine and not cfg.early):
             return
         if not g.get("pending"):
-            actions = decide(dict(info, style=cfg.style), board)
+            actions = choose_orders(g, cfg.style, not mine)
             g["pending"] = Pending(target, not mine, g["observed"], g["latest"], actions, cfg.style)
         if not scheduled:
             self.flush(g)
@@ -152,7 +198,7 @@ class Bot(threading.Thread):
             return
         # Đổi chiến thuật trong lúc chờ không làm đặt lại đồng hồ.
         if p.style != config.style:
-            actions = decide(dict(g["info"], style=config.style), g["board"])
+            actions = choose_orders(g, config.style, p.early)
             p = p._replace(actions=actions, style=config.style)
             g["pending"] = p
             if self.config(g) != config:
@@ -172,7 +218,10 @@ class Bot(threading.Thread):
         end = time.monotonic()
         kind = "Gửi trước" if p.early else "Gửi"
         result = "OK" if code == 200 else f"Lỗi {code}"
-        message = f"{kind} lượt {p.target} · {STYLES[p.style]} · {result}"
+        title = STYLES[p.style]
+        if p.style == "a_outer" and not g["outer"].active:
+            title = STYLES["basic"]
+        message = f"{kind} lượt {p.target} · {title} · {result}"
         entry = (time.strftime("%H:%M:%S"), message, code)
         g.update(log=message, http=code, rtt=end-now, elapsed=end-p.observed,
                  history=(entry,)+g.get("history", ())[:5])
