@@ -1,0 +1,164 @@
+[
+  {
+    "id": 1,
+    "name": "A11",
+    "width": 11,
+    "height": 11,
+    "mason": 4,
+    "castles": 9,
+    "ponds": 24
+  },
+  {
+    "id": 2,
+    "name": "A13",
+    "width": 13,
+    "height": 13,
+    "mason": 4,
+    "castles": 9,
+    "ponds": 36
+  },
+  {
+    "id": 3,
+    "name": "A15",
+    "width": 15,
+    "height": 15,
+    "mason": 4,
+    "castles": 17,
+    "ponds": 44
+  },
+  {
+    "id": 4,
+    "name": "A17",
+    "width": 17,
+    "height": 17,
+    "mason": 4,
+    "castles": 25,
+    "ponds": 52
+  },
+  {
+    "id": 5,
+    "name": "A21",
+    "width": 21,
+    "height": 21,
+    "mason": 6,
+    "castles": 39,
+    "ponds": 82
+  },
+  {
+    "id": 6,
+    "name": "A25",
+    "width": 25,
+    "height": 25,
+    "mason": 6,
+    "castles": 73,
+    "ponds": 90
+  },
+  {
+    "id": 7,
+    "name": "B11",
+    "width": 11,
+    "height": 11,
+    "mason": 2,
+    "castles": 8,
+    "ponds": 21
+  },
+  {
+    "id": 8,
+    "name": "B13",
+    "width": 13,
+    "height": 13,
+    "mason": 4,
+    "castles": 12,
+    "ponds": 33
+  },
+  {
+    "id": 9,
+    "name": "B15",
+    "width": 15,
+    "height": 15,
+    "mason": 4,
+    "castles": 20,
+    "ponds": 45
+  },
+  {
+    "id": 10,
+    "name": "B17",
+    "width": 17,
+    "height": 17,
+    "mason": 4,
+    "castles": 24,
+    "ponds": 53
+  },
+  {
+    "id": 11,
+    "name": "B21",
+    "width": 21,
+    "height": 21,
+    "mason": 6,
+    "castles": 28,
+    "ponds": 65
+  },
+  {
+    "id": 12,
+    "name": "B25",
+    "width": 25,
+    "height": 25,
+    "mason": 6,
+    "castles": 40,
+    "ponds": 137
+  },
+  {
+    "id": 13,
+    "name": "C11",
+    "width": 11,
+    "height": 11,
+    "mason": 3,
+    "castles": 13,
+    "ponds": 28
+  },
+  {
+    "id": 14,
+    "name": "C13",
+    "width": 13,
+    "height": 13,
+    "mason": 3,
+    "castles": 21,
+    "ponds": 36
+  },
+  {
+    "id": 15,
+    "name": "C15",
+    "width": 15,
+    "height": 15,
+    "mason": 3,
+    "castles": 29,
+    "ponds": 66
+  },
+  {
+    "id": 16,
+    "name": "C17",
+    "width": 17,
+    "height": 17,
+    "mason": 4,
+    "castles": 29,
+    "ponds": 80
+  },
+  {
+    "id": 17,
+    "name": "C21",
+    "width": 21,
+    "height": 21,
+    "mason": 6,
+    "castles": 59,
+    "ponds": 106
+  },
+  {
+    "id": 18,
+    "name": "C25",
+    "width": 25,
+    "height": 25,
+    "mason": 6,
+    "castles": 73,
+    "ponds": 162
+  }
+]

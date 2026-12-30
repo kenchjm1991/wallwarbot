@@ -9,7 +9,7 @@ from runner import Bot
 from match_archive import Library, save_live
 
 SERVER = "https://procon-server.2nghin0tram16.workers.dev"
-TOKEN = "team_SBdFm3jnXEUooOHaPbROLtpm9qgMBnZyqA-A0c5uFAY"  # dán token của đội vào đây, hoặc chạy với --token
+TOKEN = ""
 
 
 def start_bot(root, server, token, match):
